@@ -5,6 +5,28 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 8.6.0
+
+## What's Changed
+
+### Added
+
+* feat(audit_log): expand audit logging by @CarlSchwan in https://github.com/nextcloud/user_saml/pull/1271
+
+### Fixed
+
+* fix(settings): Read global settings as bool in provider settings by @Ivansss in https://github.com/nextcloud/user_saml/pull/1289
+* fix(user-resolver): Reject empty UID before querying user backends by @CarlSchwan in https://github.com/nextcloud/user_saml/pull/1295
+
+### Dependencies
+
+* build(deps): bump dompurify from 3.4.16 to 3.4.17 by @dependabot[bot] in https://github.com/nextcloud/user_saml/pull/1265
+* build(deps): bump fast-uri from 3.1.7 to 3.1.9 by @dependabot[bot] in https://github.com/nextcloud/user_saml/pull/1268
+* build(deps): bump firebase/php-jwt from 7.2.1 to 7.2.2 by @dependabot[bot] in https://github.com/nextcloud/user_saml/pull/1290
+* build(deps): bump fast-xml-parser from 5.7.1 to 5.12.0 by @dependabot[bot] in https://github.com/nextcloud/user_saml/pull/1285
+* build(deps): bump onelogin/php-saml from 4.3.2 to 4.5.0 by @dependabot[bot] in https://github.com/nextcloud/user_saml/pull/1291
+* build(deps): bump follow-redirects from 1.16.1 to 1.16.3 by @dependabot[bot] in https://github.com/nextcloud/user_saml/pull/1293
+
 ## 8.5.0
 
 ## What's Changed
