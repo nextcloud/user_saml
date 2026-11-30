@@ -434,6 +434,9 @@ class UserBackendTest extends TestCase {
 
 		$this->SAMLSettings->method('getProviderId')->willReturn(1);
 		$this->SAMLSettings->method('get')->with(1)->willReturn([]);
+		$this->appConfig->method('getAppValueString')
+			->with('type')
+			->willReturn('saml');
 		$this->appConfig->method('getAppValueBool')
 			->with('general-nextcloud_login_form')
 			->willReturn(false);
@@ -442,6 +445,31 @@ class UserBackendTest extends TestCase {
 			->method('linkToRouteAbsolute');
 
 		$this->assertSame('', $this->userBackend->getLogoutUrl());
+	}
+
+	public function testGetLogoutUrlEnvironmentVariableWithoutLoginForm(): void {
+		$this->userBackend = $this->getRealUserBackend();
+		$token = $this->createMock(CsrfToken::class);
+		$tokenManager = $this->createMock(CsrfTokenManager::class);
+		$this->overwriteService(CsrfTokenManager::class, $tokenManager);
+
+		$this->SAMLSettings->method('getProviderId')->willReturn(1);
+		$this->SAMLSettings->method('get')->with(1)->willReturn([]);
+		$this->appConfig->method('getAppValueString')
+			->with('type')
+			->willReturn('environment-variable');
+		$this->appConfig->method('getAppValueBool')
+			->with('general-nextcloud_login_form')
+			->willReturn(false);
+		$token->method('getEncryptedValue')->willReturn('token-value');
+		$tokenManager->method('getToken')->willReturn($token);
+		$this->urlGenerator
+			->expects($this->once())
+			->method('linkToRouteAbsolute')
+			->with('core.login.logout', ['requesttoken' => 'token-value'])
+			->willReturn('https://example.com/logout');
+
+		$this->assertSame('https://example.com/logout', $this->userBackend->getLogoutUrl());
 	}
 
 	public function testGetLogoutUrlWithSingleLogoutService(): void {

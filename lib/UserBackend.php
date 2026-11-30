@@ -278,8 +278,11 @@ class UserBackend extends ABackend implements IApacheBackend, IUserBackend, IGet
 		$slo = $settings['idp-singleLogoutService.url'] ?? '';
 
 		// Without the normal login form, /login redirects straight back into SAML,
-		// so a local logout would be pointless.
-		if ($slo === '' && !$this->appConfig->getAppValueBool('general-nextcloud_login_form')) {
+		// so a local logout would be pointless. In environment-variable mode the
+		// external proxy owns the session and the local logout is still needed.
+		if ($slo === ''
+			&& $this->appConfig->getAppValueString('type') === 'saml'
+			&& !$this->appConfig->getAppValueBool('general-nextcloud_login_form')) {
 			return '';
 		}
 
