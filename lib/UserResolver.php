@@ -28,6 +28,10 @@ class UserResolver {
 	 * @throws NoUserFoundException
 	 */
 	public function findExistingUserId(string $rawUidCandidate, ?array $idpSettings = null, bool $force = false, bool $isActiveDirectory = false): string {
+		if ($rawUidCandidate === '') {
+			throw new NoUserFoundException('User id is empty');
+		}
+
 		// If configured, find the user based on a different LDAP attribute.
 		if ($idpSettings !== null
 			&& version_compare($this->config->getSystemValueString('version', '0.0.0'), '34.0.0', '>=')
