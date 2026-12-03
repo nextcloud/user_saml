@@ -51,7 +51,7 @@ OC.L10N.register(
     "If you want to optionally map attributes to the user you can configure these here." : "Mocht je optionele kenmerken aan de gebruiker wilt koppelen, kun je deze hier instellen",
     "Registered Providers" : "Geregistreerde providers",
     "Register new provider" : "Nieuwe provider registreren",
-    "Remove {name}" : "Verwijder {name}",
+    "Remove {name}" : "{name} verwijderen",
     "Reset settings" : "Terugzetten instellingen",
     "Download metadata XML" : "Downloaden metadata XML",
     "Save changes" : "Wijzigingen opslaan",
