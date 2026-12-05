@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\User_SAML\Settings;
 
 use OCA\User_SAML\SAMLSettings;
+use OCA\User_SAML\Vendor\OneLogin\Saml2\Constants;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\AppFramework\Services\IInitialState;
@@ -17,7 +18,6 @@ use OCP\Defaults;
 use OCP\IConfig;
 use OCP\IL10N;
 use OCP\Settings\IDelegatedSettings;
-use OneLogin\Saml2\Constants;
 use Override;
 
 class Admin implements IDelegatedSettings {

@@ -10,6 +10,7 @@ namespace OCA\User_SAML;
 use InvalidArgumentException;
 use OCA\User_SAML\AuditLog\AuditLogger;
 use OCA\User_SAML\Db\ConfigurationsMapper;
+use OCA\User_SAML\Vendor\OneLogin\Saml2\Constants;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\DB\Exception;
 use OCP\ICache;
@@ -17,7 +18,6 @@ use OCP\ICacheFactory;
 use OCP\IConfig;
 use OCP\ISession;
 use OCP\IURLGenerator;
-use OneLogin\Saml2\Constants;
 use Psr\Log\LoggerInterface;
 
 class SAMLSettings {
