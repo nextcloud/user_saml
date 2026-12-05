@@ -11,13 +11,13 @@ namespace OCA\User_SAML\Service;
 use OCA\User_SAML\Db\SessionData;
 use OCA\User_SAML\Db\SessionDataMapper;
 use OCA\User_SAML\Model\SessionData as SessionDataModel;
+use OCA\User_SAML\Vendor\OneLogin\Saml2\Auth;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\Authentication\Token\IProvider;
 use OCP\DB\Exception;
 use OCP\IConfig;
 use OCP\ISession;
-use OneLogin\Saml2\Auth;
 use Psr\Log\LoggerInterface;
 
 class SessionService {

@@ -11,13 +11,13 @@ namespace OCA\User_SAML\Tests\Settings;
 
 use OCA\User_SAML\SAMLSettings;
 use OCA\User_SAML\Settings\Admin;
+use OCA\User_SAML\Vendor\OneLogin\Saml2\Constants;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\Defaults;
 use OCP\IConfig;
 use OCP\IL10N;
-use OneLogin\Saml2\Constants;
 use Override;
 use PHPUnit\Framework\MockObject\MockObject;
 

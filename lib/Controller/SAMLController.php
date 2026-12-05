@@ -8,8 +8,6 @@
 namespace OCA\User_SAML\Controller;
 
 use Exception;
-use Firebase\JWT\JWT;
-use Firebase\JWT\Key;
 use OC\Core\Controller\ClientFlowLoginController;
 use OC\Core\Controller\ClientFlowLoginV2Controller;
 use OCA\User_SAML\Attributes\OnlyUnauthenticatedUsers;
@@ -23,6 +21,13 @@ use OCA\User_SAML\Service\SessionService;
 use OCA\User_SAML\UserBackend;
 use OCA\User_SAML\UserData;
 use OCA\User_SAML\UserResolver;
+use OCA\User_SAML\Vendor\Firebase\JWT\JWT;
+use OCA\User_SAML\Vendor\Firebase\JWT\Key;
+use OCA\User_SAML\Vendor\OneLogin\Saml2\Auth;
+use OCA\User_SAML\Vendor\OneLogin\Saml2\Error;
+use OCA\User_SAML\Vendor\OneLogin\Saml2\Settings;
+use OCA\User_SAML\Vendor\OneLogin\Saml2\Utils;
+use OCA\User_SAML\Vendor\OneLogin\Saml2\ValidationError;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -39,11 +44,6 @@ use OCP\IUserSession;
 use OCP\Security\ICrypto;
 use OCP\Security\ITrustedDomainHelper;
 use OCP\Server;
-use OneLogin\Saml2\Auth;
-use OneLogin\Saml2\Error;
-use OneLogin\Saml2\Settings;
-use OneLogin\Saml2\Utils;
-use OneLogin\Saml2\ValidationError;
 use Psr\Log\LoggerInterface;
 
 class SAMLController extends Controller {

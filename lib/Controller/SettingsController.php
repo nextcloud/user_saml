@@ -9,6 +9,7 @@ namespace OCA\User_SAML\Controller;
 
 use OCA\User_SAML\SAMLSettings;
 use OCA\User_SAML\Settings\Admin;
+use OCA\User_SAML\Vendor\OneLogin\Saml2\Constants;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -16,7 +17,6 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\IRequest;
-use OneLogin\Saml2\Constants;
 
 /**
  * @psalm-api
