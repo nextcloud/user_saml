@@ -33,6 +33,7 @@
       <directory name="tests/unit" />
       <ignoreFiles>
         <directory name="vendor"/>
+        <directory name="lib/Vendor"/>
         <directory name="vendor-bin"/>
         <directory name="tests/stubs"/>
         <file name="tests/unit/bootstrap.php" />
@@ -40,6 +41,7 @@
     </projectFiles>
   <extraFiles>
     <directory name="vendor" />
+    <directory name="lib/Vendor" />
     <directory name="vendor-bin/psalm/vendor" />
     <directory name="vendor-bin/phpunit/vendor/phpunit/phpunit" />
   </extraFiles>

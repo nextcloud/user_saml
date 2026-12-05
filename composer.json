@@ -19,25 +19,33 @@
 	},
 	"scripts": {
 		"post-install-cmd": [
+			"@scope-dependencies",
 			"[ $COMPOSER_DEV_MODE -eq 0 ] || composer bin all install --ansi"
 		],
 		"post-update-cmd": [
+			"@composer bin php-scoper install --ansi",
+			"@scope-dependencies",
 			"[ $COMPOSER_DEV_MODE -eq 0 ] || composer bin all update --ansi"
+		],
+		"scope-dependencies": [
+			"@php -d 'error_reporting=E_ALL & ~E_DEPRECATED' vendor/bin/php-scoper add-prefix --force --quiet",
+			"rm -rf lib/Vendor",
+			"@php lib-vendor-organizer.php",
+			"rm -rf build/scoped vendor/onelogin vendor/robrichards vendor/firebase vendor/phpseclib vendor/paragonie/constant_time_encoding",
+			"@composer dump-autoload"
 		],
 		"cs:fix": "@php php-cs-fixer fix",
 		"cs:check": "@php php-cs-fixer fix --dry-run --diff",
 		"psalm": "@php psalm",
 		"psalm:fix": "@php psalm --alter --issues=InvalidReturnType,InvalidNullableReturnType,MissingParamType,InvalidFalsableReturnType,MissingOverrideAttribute",
 		"psalm:update-baseline": "@php psalm --threads=1 --update-baseline",
-		"lint": "find . -name \\*.php -not -path '*/vendor/*' -print0 | xargs -0 -n1 php -l",
+		"lint": "find . -name \\*.php -not -path '*/vendor/*' -not -path './lib/Vendor/*' -print0 | xargs -0 -n1 php -l",
 		"rector:check": "rector --dry-run",
 		"rector:fix": "rector",
 		"test:unit": "phpunit -c tests/unit/phpunit.xml"
 	},
-	"require-dev": {
-		"bamarni/composer-bin-plugin": "^1.8"
-	},
 	"require": {
+		"bamarni/composer-bin-plugin": "^1.8",
 		"onelogin/php-saml": "^4.2",
 		"firebase/php-jwt": "^7.0"
 	}
