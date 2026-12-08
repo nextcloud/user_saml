@@ -92,7 +92,7 @@
     "If your Service Provider should use certificates you can optionally specify them here." : "Wenn Ihr Dienstanbieter Zertifikate verwenden soll, können Sie diese hier optional angeben.",
     "Name ID format" : "Name-ID-Format",
     "Identity Provider Data" : "Daten des Identitätsanbieters",
-    "Identifier of the IdP entity (must be a URI)" : "Identifikationsmerkmal des Identitätsanbieters (muss eine URL sein)",
+    "Identifier of the IdP entity (must be a URI)" : "Identifikationsmerkmal des Identitätsanbieters (muss eine URI sein)",
     "URL Target of the IdP where the SP will send the Authentication Request Message" : "URL-Ziel des Identitätsanbieters, an den der Diensteanbieter die Anmeldungsanfrage senden soll",
     "URL Location of the IdP where the SP will send the SLO Request" : "URL-Adresse des Identitätsanbieters, an den der Diensteanbieter die SLO-Anfrage senden soll",
     "URL Location of the IDP's SLO Response" : "URL-Adresse der SLO-Antwort des Identitätsanbieters",
