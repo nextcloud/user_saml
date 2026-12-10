@@ -7,6 +7,7 @@
 
 namespace OCA\User_SAML\Tests;
 
+use NCU\User\Directory\IUserDirectory;
 use OCA\User_SAML\GroupBackend;
 use OCA\User_SAML\GroupManager;
 use OCA\User_SAML\SAMLSettings;
@@ -18,7 +19,6 @@ use OCP\Group\Events\BeforeGroupCreatedEvent;
 use OCP\Group\Events\BeforeGroupDeletedEvent;
 use OCP\Group\Events\GroupCreatedEvent;
 use OCP\Group\Events\GroupDeletedEvent;
-use OCP\IDBConnection;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -29,7 +29,7 @@ use Test\TestCase;
 
 class GroupManagerTest extends TestCase {
 
-	private IDBConnection&MockObject $db;
+	private IUserDirectory&MockObject $directory;
 	private IGroupManager&MockObject $groupManager;
 	private GroupBackend&MockObject $ownGroupBackend;
 	private IAppConfig&MockObject $appConfig;
@@ -41,7 +41,7 @@ class GroupManagerTest extends TestCase {
 	#[Override]
 	protected function setUp(): void {
 		parent::setUp();
-		$this->db = $this->createMock(IDBConnection::class);
+		$this->directory = $this->createMock(IUserDirectory::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->ownGroupBackend = $this->createMock(GroupBackend::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
@@ -57,7 +57,7 @@ class GroupManagerTest extends TestCase {
 	public function getPartialGroupManager(array $mockedFunctions = []): MockObject&GroupManager {
 		return $this->getMockBuilder(GroupManager::class)
 			->setConstructorArgs([
-				$this->db,
+				$this->directory,
 				$this->groupManager,
 				$this->ownGroupBackend,
 				$this->appConfig,
@@ -71,7 +71,7 @@ class GroupManagerTest extends TestCase {
 	}
 	public function getRealGroupManager(): GroupManager {
 		return new GroupManager(
-			$this->db,
+			$this->directory,
 			$this->groupManager,
 			$this->ownGroupBackend,
 			$this->appConfig,

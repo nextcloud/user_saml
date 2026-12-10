@@ -9,6 +9,9 @@ declare(strict_types=1);
 
 namespace OCA\User_SAML;
 
+use NCU\User\Directory\AlreadyAssignedException;
+use NCU\User\Directory\IDirectoryEntry;
+use NCU\User\Directory\IUserDirectory;
 use OC\Security\CSRF\CsrfTokenManager;
 use OCA\User_SAML\Exceptions\UserFilterViolationException;
 use OCA\User_SAML\Model\SessionData;
@@ -18,7 +21,6 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotPermittedException;
 use OCP\IConfig;
-use OCP\IDBConnection;
 use OCP\ISession;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -41,7 +43,7 @@ use Override;
 use Psr\Log\LoggerInterface;
 
 class UserBackend extends ABackend implements IApacheBackend, IUserBackend, IGetDisplayNameBackend, ILimitAwareCountUsersBackend, IGetHomeBackend, ICustomLogout, ISetDisplayNameBackend, IProvideEnabledStateBackend, ISearchKnownUsersBackend {
-	private const table = 'user_saml_users';
+	public const BACKEND_ID = 'user_saml';
 
 	/** @var \OCP\UserInterface[] */
 	private static array $backends = [];
@@ -51,7 +53,7 @@ class UserBackend extends ABackend implements IApacheBackend, IUserBackend, IGet
 		private readonly IAppConfig $appConfig,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly ISession $session,
-		private readonly IDBConnection $db,
+		private readonly IUserDirectory $directory,
 		private readonly IUserManager $userManager,
 		private readonly GroupManager $groupManager,
 		private readonly SAMLSettings $settings,
@@ -63,19 +65,26 @@ class UserBackend extends ABackend implements IApacheBackend, IUserBackend, IGet
 	}
 
 	/**
-	 * Whether $uid exists in the database
+	 * Directory entry of a user provisioned by this backend
+	 */
+	private function getEntry(string $uid): ?IDirectoryEntry {
+		return $this->directory->getByExternalId(self::BACKEND_ID, $uid);
+	}
+
+	/**
+	 * Whether another user backend in the user directory owns exactly $uid,
+	 * in which case SAML logs the user in to that account
+	 */
+	private function isOwnedByOtherBackend(string $uid): bool {
+		$entry = $this->directory->getByLegacyUid($uid);
+		return $entry !== null && $entry->getBackendId() !== self::BACKEND_ID && $entry->getLegacyUid() === $uid;
+	}
+
+	/**
+	 * Whether $uid was provisioned by this backend
 	 */
 	protected function userExistsInDatabase(string $uid): bool {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('uid')
-			->from(self::table)
-			->where($qb->expr()->eq('uid', $qb->createNamedParameter($uid)))
-			->setMaxResults(1);
-		$result = $qb->executeQuery();
-		$users = $result->fetchAll();
-		$result->closeCursor();
-
-		return !empty($users);
+		return $this->getEntry($uid) !== null;
 	}
 
 	/**
@@ -85,11 +94,10 @@ class UserBackend extends ABackend implements IApacheBackend, IUserBackend, IGet
 	 * @return bool whether the user was created
 	 */
 	public function createUserIfNotExists(string $uid, array $attributes = []): bool {
+		if ($this->isOwnedByOtherBackend($uid)) {
+			return false;
+		}
 		if (!$this->userExistsInDatabase($uid)) {
-			$values = [
-				'uid' => $uid,
-			];
-
 			// Try to get the mapped home directory of the user
 			try {
 				$home = $this->getAttributeValue('saml-attribute-mapping-home_mapping', $attributes);
@@ -113,16 +121,12 @@ class UserBackend extends ABackend implements IApacheBackend, IUserBackend, IGet
 				}
 			}
 
-			if ($home !== '') {
-				$values['home'] = $home;
+			try {
+				$this->directory->assign(self::BACKEND_ID, $uid, $uid, home: $home === '' ? null : $home);
+			} catch (AlreadyAssignedException $e) {
+				$this->logger->error('Cannot provision {uid}: the user id is already used by another user', ['app' => 'user_saml', 'uid' => $uid, 'exception' => $e]);
+				return false;
 			}
-
-			$qb = $this->db->getQueryBuilder();
-			$qb->insert(self::table);
-			foreach ($values as $column => $value) {
-				$qb->setValue($column, $qb->createNamedParameter($value));
-			}
-			$qb->executeStatement();
 
 			$this->initializeHomeDir($uid);
 			return true;
@@ -153,24 +157,17 @@ class UserBackend extends ABackend implements IApacheBackend, IUserBackend, IGet
 
 	#[Override]
 	public function deleteUser($uid): bool {
-		$qb = $this->db->getQueryBuilder();
-		$affected = $qb->delete(self::table)
-			->where($qb->expr()->eq('uid', $qb->createNamedParameter($uid)))
-			->executeStatement();
-		return $affected > 0;
+		$entry = $this->getEntry($uid);
+		if ($entry === null) {
+			return false;
+		}
+		$this->directory->unassign($entry);
+		return true;
 	}
 
 	#[Override]
 	public function getHome(string $uid): string|false {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('home')
-			->from(self::table)
-			->where($qb->expr()->eq('uid', $qb->createNamedParameter($uid)))
-			->setMaxResults(1);
-		$result = $qb->executeQuery();
-		$users = $result->fetchAll();
-		$result->closeCursor();
-		return $users[0]['home'] ?? false;
+		return $this->getEntry($uid)?->getHome() ?? false;
 	}
 
 	#[Override]
@@ -198,12 +195,12 @@ class UserBackend extends ABackend implements IApacheBackend, IUserBackend, IGet
 			return $backend->setDisplayName($uid, $displayName);
 		}
 
-		$qb = $this->db->getQueryBuilder();
-		$affected = $qb->update(self::table)
-			->set('displayname', $qb->createNamedParameter($displayName))
-			->where($qb->expr()->eq('uid', $qb->createNamedParameter($uid)))
-			->executeStatement();
-		return $affected > 0;
+		$entry = $this->getEntry($uid);
+		if ($entry === null) {
+			return false;
+		}
+		$this->directory->setDisplayName($entry, $displayName);
+		return true;
 	}
 
 	/**
@@ -215,48 +212,27 @@ class UserBackend extends ABackend implements IApacheBackend, IUserBackend, IGet
 			return $backend->getDisplayName($uid);
 		}
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('displayname')
-			->from(self::table)
-			->where($qb->expr()->eq('uid', $qb->createNamedParameter($uid)))
-			->setMaxResults(1);
-		$result = $qb->executeQuery();
-		$users = $result->fetchAll();
-		$result->closeCursor();
-		return $users[0]['displayname'] ?? $uid;
+		$entry = $this->getEntry($uid);
+		if ($entry === null) {
+			return $uid;
+		}
+		return $entry->getDisplayName() ?? '';
 	}
 
 	#[Override]
 	public function getDisplayNames($search = '', $limit = null, $offset = null): array {
-		// shamelessly duplicate from \OC\User\Database
-		$query = $this->db->getQueryBuilder();
+		return $this->toDisplayNames($this->directory->search(self::BACKEND_ID, $search, $limit, $offset));
+	}
 
-		$query->select('uid', 'displayname')
-			->from(self::table, 'u')
-			->leftJoin('u', 'preferences', 'p', $query->expr()->andX(
-				$query->expr()->eq('userid', 'uid'),
-				$query->expr()->eq('appid', $query->expr()->literal('settings')),
-				$query->expr()->eq('configkey', $query->expr()->literal('email')))
-			)
-			// sqlite doesn't like re-using a single named parameter here
-			->where($query->expr()->iLike('uid', $query->createPositionalParameter('%' . $this->db->escapeLikeParameter($search) . '%')))
-			->orWhere($query->expr()->iLike('displayname', $query->createPositionalParameter('%' . $this->db->escapeLikeParameter($search) . '%')))
-			->orWhere($query->expr()->iLike('configvalue', $query->createPositionalParameter('%' . $this->db->escapeLikeParameter($search) . '%')))
-			->orderBy($query->func()->lower('displayname'), 'ASC')
-			->addOrderBy('uid', 'ASC')
-			->setMaxResults($limit);
-
-		if ($offset !== null) {
-			$query->setFirstResult($offset);
-		}
-
-		$result = $query->executeQuery();
+	/**
+	 * @param list<IDirectoryEntry> $entries
+	 * @return array<string, string>
+	 */
+	private function toDisplayNames(array $entries): array {
 		$displayNames = [];
-		while ($row = $result->fetch()) {
-			$displayNames[(string)$row['uid']] = (string)$row['displayname'];
+		foreach ($entries as $entry) {
+			$displayNames[$entry->getLegacyUid()] = $entry->getDisplayName() ?? '';
 		}
-		$result->closeCursor();
-
 		return $displayNames;
 	}
 
@@ -619,46 +595,12 @@ class UserBackend extends ABackend implements IApacheBackend, IUserBackend, IGet
 
 	#[\Override]
 	public function countUsers(int $limit = 0): int|false {
-		$query = $this->db->getQueryBuilder();
-		$query->select($query->func()->count('uid'))
-			->from(self::table);
-		$result = $query->executeQuery()->fetchOne();
-		return $result === false ? false : (int)$result;
+		return $this->directory->count(self::BACKEND_ID);
 	}
 
 	#[\Override]
 	public function searchKnownUsersByDisplayName(string $searcher, string $pattern, ?int $limit = null, ?int $offset = null): array {
-		$limit = $this->fixLimit($limit);
-
-		$query = $this->db->getQueryBuilder();
-
-		$query->select('u.uid', 'u.displayname')
-			->from(self::table, 'u')
-			->leftJoin('u', 'known_users', 'k', $query->expr()->andX(
-				$query->expr()->eq('k.known_user', 'u.uid'),
-				$query->expr()->eq('k.known_to', $query->createNamedParameter($searcher))
-			))
-			->where($query->expr()->eq('k.known_to', $query->createNamedParameter($searcher)))
-			->andWhere($query->expr()->orX(
-				$query->expr()->iLike('u.uid', $query->createNamedParameter('%' . $this->db->escapeLikeParameter($pattern) . '%')),
-				$query->expr()->iLike('u.displayname', $query->createNamedParameter('%' . $this->db->escapeLikeParameter($pattern) . '%'))
-			))
-			->orderBy('u.displayname', 'ASC')
-			->addOrderBy('u.uid', 'ASC')
-			->setMaxResults($limit);
-
-		if ($offset !== null) {
-			$query->setFirstResult($offset);
-		}
-
-		$result = $query->executeQuery();
-		$displayNames = [];
-		while ($row = $result->fetch()) {
-			$displayNames[(string)$row['uid']] = (string)$row['displayname'];
-		}
-		$result->closeCursor();
-
-		return $displayNames;
+		return $this->toDisplayNames($this->directory->searchKnownUsers(self::BACKEND_ID, $searcher, $pattern, $this->fixLimit($limit), $offset));
 	}
 
 	private function fixLimit(?int $limit): ?int {

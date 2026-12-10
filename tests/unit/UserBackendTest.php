@@ -9,6 +9,9 @@ declare(strict_types=1);
 
 namespace OCA\User_SAML\Tests\Settings;
 
+use NCU\User\Directory\AlreadyAssignedException;
+use NCU\User\Directory\IDirectoryEntry;
+use NCU\User\Directory\IUserDirectory;
 use OC\Security\CSRF\CsrfToken;
 use OC\Security\CSRF\CsrfTokenManager;
 use OCA\User_SAML\Exceptions\UserFilterViolationException;
@@ -20,7 +23,6 @@ use OCA\User_SAML\UserData;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
-use OCP\IDBConnection;
 use OCP\ISession;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -48,7 +50,7 @@ class UserBackendTest extends TestCase {
 	private IAppConfig&MockObject $appConfig;
 	private IURLGenerator&MockObject $urlGenerator;
 	private ISession&MockObject $session;
-	private IDBConnection&MockObject $db;
+	private IUserDirectory&MockObject $directory;
 	private IUserManager&MockObject $userManager;
 	private GroupManager&MockObject $groupManager;
 	private UserBackend|MockObject $userBackend;
@@ -64,7 +66,7 @@ class UserBackendTest extends TestCase {
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->urlGenerator = $this->createMock(IURLGenerator::class);
 		$this->session = $this->createMock(ISession::class);
-		$this->db = $this->createMock(IDBConnection::class);
+		$this->directory = $this->createMock(IUserDirectory::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->groupManager = $this->createMock(GroupManager::class);
 		$this->SAMLSettings = $this->getMockBuilder(SAMLSettings::class)->disableOriginalConstructor()->getMock();
@@ -83,7 +85,7 @@ class UserBackendTest extends TestCase {
 				$this->appConfig,
 				$this->urlGenerator,
 				$this->session,
-				$this->db,
+				$this->directory,
 				$this->userManager,
 				$this->groupManager,
 				$this->SAMLSettings,
@@ -102,7 +104,7 @@ class UserBackendTest extends TestCase {
 			$this->appConfig,
 			$this->urlGenerator,
 			$this->session,
-			$this->db,
+			$this->directory,
 			$this->userManager,
 			$this->groupManager,
 			$this->SAMLSettings,
@@ -111,6 +113,34 @@ class UserBackendTest extends TestCase {
 			$this->eventDispatcher,
 			'serverRoot',
 		);
+	}
+
+	private function createDirectoryEntry(string $backendId, string $legacyUid): IDirectoryEntry&MockObject {
+		$entry = $this->createMock(IDirectoryEntry::class);
+		$entry->method('getBackendId')->willReturn($backendId);
+		$entry->method('getLegacyUid')->willReturn($legacyUid);
+		return $entry;
+	}
+
+	public function testCreateUserIfNotExistsSkipsUidOwnedByOtherBackend(): void {
+		$this->directory->method('getByLegacyUid')->with('alice')
+			->willReturn($this->createDirectoryEntry('database', 'alice'));
+		$this->directory->expects($this->never())->method('assign');
+		$this->logger->expects($this->never())->method('error');
+
+		$this->assertFalse($this->getRealUserBackend()->createUserIfNotExists('alice'));
+	}
+
+	public function testCreateUserIfNotExistsRefusesUidOnlyDifferingByCase(): void {
+		$this->directory->method('getByLegacyUid')->with('Alice')
+			->willReturn($this->createDirectoryEntry('database', 'alice'));
+		$this->directory->method('getByExternalId')->willReturn(null);
+		$this->directory->expects($this->once())->method('assign')
+			->with(UserBackend::BACKEND_ID, 'Alice', 'Alice')
+			->willThrowException(new AlreadyAssignedException('Alice is already assigned to another user'));
+		$this->logger->expects($this->once())->method('error');
+
+		$this->assertFalse($this->getRealUserBackend()->createUserIfNotExists('Alice'));
 	}
 
 	public function testGetBackendName(): void {

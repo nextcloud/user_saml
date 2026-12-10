@@ -22,6 +22,7 @@
     <file name="tests/stubs/oc_hooks_basicemitter.php" />
     <file name="tests/stubs/testcase.stub" />
     <file name="tests/stubs/oc_hooks_emitter.php" />
+    <file name="tests/stubs/oc_repair_events_repairwarningevent.php" />
     <file name="tests/stubs/oc_core_controller_clientflowloginv2controller.php" />
     <file name="tests/stubs/oc_core_controller_clientflowlogincontroller.php" />
     <file name="tests/stubs/ocp_systemreport_isystemreportsection.php" />

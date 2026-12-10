@@ -7,18 +7,17 @@
 
 namespace OCA\User_SAML;
 
+use NCU\User\Directory\IUserDirectory;
 use OCA\User_SAML\Exceptions\GroupNotFoundException;
 use OCA\User_SAML\Exceptions\NonMigratableGroupException;
 use OCA\User_SAML\Jobs\MigrateGroups;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\BackgroundJob\IJobList;
-use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Group\Events\BeforeGroupCreatedEvent;
 use OCP\Group\Events\BeforeGroupDeletedEvent;
 use OCP\Group\Events\GroupCreatedEvent;
 use OCP\Group\Events\GroupDeletedEvent;
-use OCP\IDBConnection;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -29,7 +28,7 @@ class GroupManager {
 	public const STATE_MIGRATION_PHASE_EXPIRED = 'EXPIRED';
 
 	public function __construct(
-		protected IDBConnection $db,
+		private readonly IUserDirectory $directory,
 		private readonly IGroupManager $groupManager,
 		private readonly GroupBackend $ownGroupBackend,
 		private readonly IAppConfig $appConfig,
@@ -278,18 +277,8 @@ class GroupManager {
 	protected function hasGroupForeignMembers(IGroup $group): bool {
 		$uids = array_keys($group->searchUsers(''));
 
-		$samlUidCount = 0;
-		foreach (array_chunk($uids, 1000) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('uid')
-				->from('user_saml_users')
-				->where($qb->expr()->in('uid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
-			$result = $qb->executeQuery();
-			$samlUidCount += count($result->fetchAll(\PDO::FETCH_COLUMN));
-			$result->closeCursor();
-		}
-
-		return $samlUidCount < count($uids);
+		$uids = array_map(strval(...), $uids);
+		return count($this->directory->getByExternalIds(UserBackend::BACKEND_ID, $uids)) < count($uids);
 	}
 
 	/**

@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\User_SAML\Tests;
 
+use NCU\User\Directory\IUserDirectory;
 use OCA\User_SAML\GroupManager;
 use OCA\User_SAML\SAMLSettings;
 use OCA\User_SAML\UserBackend;
@@ -28,6 +29,7 @@ use Test\TestCase;
  */
 class UserBackendIntegrationTest extends TestCase {
 	private IDBConnection $db;
+	private IUserDirectory $directory;
 	private UserBackend $userBackend;
 
 	private array $users = [
@@ -48,16 +50,12 @@ class UserBackendIntegrationTest extends TestCase {
 		parent::setUp();
 
 		$this->db = \OCP\Server::get(IDBConnection::class);
+		$this->directory = \OCP\Server::get(IUserDirectory::class);
 		$this->cleanupUsers();
 		$this->cleanupKnownUsers();
 
 		foreach ($this->users as $user) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->insert('user_saml_users')
-				->setValue('uid', $qb->createNamedParameter($user['uid']))
-				->setValue('displayname', $qb->createNamedParameter($user['displayname']))
-				->setValue('home', $qb->createNamedParameter($user['home']))
-				->executeStatement();
+			$this->directory->assign(UserBackend::BACKEND_ID, $user['uid'], $user['uid'], $user['displayname'], home: $user['home']);
 		}
 
 		$this->userBackend = new UserBackend(
@@ -65,7 +63,7 @@ class UserBackendIntegrationTest extends TestCase {
 			$this->createMock(IAppConfig::class),
 			$this->createMock(IURLGenerator::class),
 			$this->createMock(ISession::class),
-			$this->db,
+			$this->directory,
 			$this->createMock(IUserManager::class),
 			$this->createMock(GroupManager::class),
 			$this->getMockBuilder(SAMLSettings::class)->disableOriginalConstructor()->getMock(),
@@ -85,10 +83,10 @@ class UserBackendIntegrationTest extends TestCase {
 
 	private function cleanupUsers(): void {
 		foreach ($this->users as $user) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->delete('user_saml_users')
-				->where($qb->expr()->eq('uid', $qb->createNamedParameter($user['uid'])))
-				->executeStatement();
+			$entry = $this->directory->getByExternalId(UserBackend::BACKEND_ID, $user['uid']);
+			if ($entry !== null) {
+				$this->directory->unassign($entry);
+			}
 		}
 	}
 
