@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace OCA\User_SAML\Service;
 
+use OCA\User_SAML\AuditLog\AuditLogger;
 use OCA\User_SAML\GroupBackend;
 use OCP\AppFramework\Db\TTransactional;
 use OCP\DB\Exception;
@@ -28,6 +29,7 @@ class GroupMigration {
 		protected IGroupManager $groupManager,
 		protected IDBConnection $dbc,
 		protected LoggerInterface $logger,
+		protected AuditLogger $auditLogger,
 	) {
 	}
 
@@ -124,6 +126,7 @@ class GroupMigration {
 
 			$this->dbc->commit();
 			$isMigrated = true;
+			$this->auditLogger->groupMigrated($gid);
 		} catch (Throwable $e) {
 			$this->dbc->rollBack();
 			$this->logger->warning($e->getMessage(), ['app' => 'user_saml', 'exception' => $e]);
