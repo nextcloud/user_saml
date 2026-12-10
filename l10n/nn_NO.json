@@ -1,4 +1,5 @@
 { "translations": {
+    "Email address" : "E-postadresse",
     "Encrypted" : "Kryptert",
     "Saved" : "Lagra",
     "Remove {name}" : "Fjern {name}",

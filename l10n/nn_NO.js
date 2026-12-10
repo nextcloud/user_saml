@@ -1,6 +1,7 @@
 OC.L10N.register(
     "user_saml",
     {
+    "Email address" : "E-postadresse",
     "Encrypted" : "Kryptert",
     "Saved" : "Lagra",
     "Remove {name}" : "Fjern {name}",
