@@ -19,7 +19,8 @@ class AuditLogger {
 	}
 
 	/**
-	 * Does nothing on servers before Nextcloud 36, whose CriticalActionPerformedEvent has no operation
+	 * Does nothing on servers before Nextcloud 36, whose CriticalActionPerformedEvent has no operation.
+	 * Null parameters are logged as empty strings.
 	 *
 	 * @param array<string, mixed> $parameters named values for the placeholders of $message, in order, optionally followed by more context
 	 */
@@ -27,6 +28,7 @@ class AuditLogger {
 		if (!method_exists(CriticalActionPerformedEvent::class, 'getOperation')) {
 			return;
 		}
+		$parameters = array_map(static fn (mixed $value): mixed => $value ?? '', $parameters);
 		$arguments = [$message, $parameters, false, $operation->value];
 		$this->eventDispatcher->dispatchTyped(new CriticalActionPerformedEvent(...$arguments));
 	}
@@ -103,6 +105,19 @@ class AuditLogger {
 			'userId' => $userId,
 			'providerId' => $providerId,
 			'initiator' => $initiator,
+		]);
+	}
+
+	public function groupMembershipRemoved(string $userId, string $groupId): void {
+		$this->log(Operation::GroupMembershipRemoved, 'User %s was removed from group %s by SAML group mapping', [
+			'userId' => $userId,
+			'groupId' => $groupId,
+		]);
+	}
+
+	public function groupMigrated(string $groupId): void {
+		$this->log(Operation::GroupMigrated, 'Local group %s was migrated to the SAML group backend', [
+			'groupId' => $groupId,
 		]);
 	}
 }
