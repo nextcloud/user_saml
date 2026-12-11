@@ -91,7 +91,7 @@
     "Service Provider Data" : "Daten des Diensteanbieters",
     "If your Service Provider should use certificates you can optionally specify them here." : "Sollte dein Diensteanbieter Zertifikate benutzen, dann hast du hier die Möglichkeit, diese anzugeben.",
     "Name ID format" : "Name-ID-Format",
-    "Identity Provider Data" : "Daten des Autorisierungsdienstes",
+    "Identity Provider Data" : "Daten des Identitätsanbieters",
     "Identifier of the IdP entity (must be a URI)" : "Identifikationsmerkmal des Autorisierungsdienstes (muss eine URI sein)",
     "URL Target of the IdP where the SP will send the Authentication Request Message" : "URL-Ziel des Autorisierungsdienstes, an den der Dienstanbieter die Anmeldungsanfrage senden soll",
     "URL Location of the IdP where the SP will send the SLO Request" : "URL-Adresse des Autorisierungsdienstes, an den der Diensteanbieter die SLO-Anfrage senden soll",
