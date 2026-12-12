@@ -7,6 +7,7 @@
 
 namespace OCA\User_SAML\Tests;
 
+use OCA\User_SAML\AuditLog\AuditLogger;
 use OCA\User_SAML\GroupBackend;
 use OCA\User_SAML\GroupManager;
 use OCA\User_SAML\SAMLSettings;
@@ -37,6 +38,7 @@ class GroupManagerTest extends TestCase {
 	private IJobList&MockObject $jobList;
 	private SAMLSettings&MockObject $settings;
 	private LoggerInterface&MockObject $logger;
+	private AuditLogger&MockObject $auditLogger;
 
 	#[Override]
 	protected function setUp(): void {
@@ -49,6 +51,7 @@ class GroupManagerTest extends TestCase {
 		$this->jobList = $this->createMock(IJobList::class);
 		$this->settings = $this->createMock(SAMLSettings::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->auditLogger = $this->createMock(AuditLogger::class);
 	}
 
 	/**
@@ -65,6 +68,7 @@ class GroupManagerTest extends TestCase {
 				$this->jobList,
 				$this->settings,
 				$this->logger,
+				$this->auditLogger,
 			])
 			->onlyMethods($mockedFunctions)
 			->getMock();
@@ -79,6 +83,7 @@ class GroupManagerTest extends TestCase {
 			$this->jobList,
 			$this->settings,
 			$this->logger,
+			$this->auditLogger,
 		);
 	}
 
@@ -162,7 +167,12 @@ class GroupManagerTest extends TestCase {
 		// assert membership gets removed
 		$this->ownGroupBackend
 			->expects($this->once())
-			->method('removeFromGroup');
+			->method('removeFromGroup')
+			->with('uid', 'gid')
+			->willReturn(true);
+		$this->auditLogger->expects($this->once())
+			->method('groupMembershipRemoved')
+			->with('uid', 'groupA');
 		// assert no remaining group memberships
 		$this->ownGroupBackend
 			->expects($this->once())
@@ -212,7 +222,10 @@ class GroupManagerTest extends TestCase {
 		// assert membership gets removed
 		$this->ownGroupBackend
 			->expects($this->once())
-			->method('removeFromGroup');
+			->method('removeFromGroup')
+			->willReturn(false);
+		$this->auditLogger->expects($this->never())
+			->method('groupMembershipRemoved');
 		// assert no remaining group memberships
 		$this->ownGroupBackend
 			->expects($this->never())
@@ -224,6 +237,31 @@ class GroupManagerTest extends TestCase {
 			->method('deleteGroup');
 		$this->eventDispatcher->expects($this->exactly(0))
 			->method('dispatchTyped');
+
+		$this->invokePrivate($groupManager, 'handleUserUnassignedFromGroups', [$user, ['groupA']]);
+	}
+
+	public function testUnassignUserFromLocalGroup(): void {
+		$groupManager = $this->getRealGroupManager();
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')
+			->willReturn('uid');
+		$groupA = $this->createMock(IGroup::class);
+		$groupA->method('getBackendNames')
+			->willReturn(['Database']);
+		$this->groupManager
+			->method('get')
+			->with('groupA')
+			->willReturn($groupA);
+		$groupA->expects($this->once())
+			->method('removeUser')
+			->with($user);
+		$this->ownGroupBackend
+			->expects($this->never())
+			->method('removeFromGroup');
+		$this->auditLogger->expects($this->once())
+			->method('groupMembershipRemoved')
+			->with('uid', 'groupA');
 
 		$this->invokePrivate($groupManager, 'handleUserUnassignedFromGroups', [$user, ['groupA']]);
 	}

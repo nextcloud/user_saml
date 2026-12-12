@@ -7,6 +7,7 @@
 
 namespace OCA\User_SAML;
 
+use OCA\User_SAML\AuditLog\AuditLogger;
 use OCA\User_SAML\Exceptions\GroupNotFoundException;
 use OCA\User_SAML\Exceptions\NonMigratableGroupException;
 use OCA\User_SAML\Jobs\MigrateGroups;
@@ -37,6 +38,7 @@ class GroupManager {
 		private readonly IJobList $jobList,
 		private readonly SAMLSettings $settings,
 		private readonly LoggerInterface $logger,
+		private readonly AuditLogger $auditLogger,
 	) {
 	}
 
@@ -142,8 +144,11 @@ class GroupManager {
 			0,
 		);
 
+		$uid = $user->getUID();
 		if ($this->hasSamlBackend($group)) {
-			$this->ownGroupBackend->removeFromGroup($user->getUID(), $group->getGID());
+			if ($this->ownGroupBackend->removeFromGroup($uid, $group->getGID())) {
+				$this->auditLogger->groupMembershipRemoved($uid, $gid);
+			}
 			if ($keepEmptyGroups !== 1 && $this->ownGroupBackend->countUsersInGroup($gid) === 0) {
 				$this->dispatcher->dispatchTyped(new BeforeGroupDeletedEvent($group));
 				$this->ownGroupBackend->deleteGroup($group->getGID());
@@ -151,6 +156,7 @@ class GroupManager {
 			}
 		} else {
 			$group->removeUser($user);
+			$this->auditLogger->groupMembershipRemoved($uid, $gid);
 		}
 	}
 
