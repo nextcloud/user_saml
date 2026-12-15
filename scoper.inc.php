@@ -31,5 +31,18 @@ return [
 				$content,
 			);
 		},
+		// php-scoper < 0.19 also prefixes global names in strings, e.g. 'sprintf' in php-saml's Error classes.
+		// The scoped packages declare nothing global, so a prefixed name without a namespace is never theirs.
+		static fn (string $filePath, string $prefix, string $content): string => preg_replace(
+			"/'" . preg_quote(str_replace('\\', '\\\\', $prefix), '/') . '\\\\\\\\(\w+)\'/',
+			'\'$1\'',
+			$content,
+		),
+		// and the regex '\w\d' in xmlseclibs' XPath::ALPHANUMERIC
+		static fn (string $filePath, string $prefix, string $content): string => str_replace(
+			"'" . str_replace('\\', '\\\\', $prefix) . "\\\\w\\\\d'",
+			"'\\\\w\\\\d'",
+			$content,
+		),
 	],
 ];
