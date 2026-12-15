@@ -26,7 +26,7 @@ foreach (glob(SOURCE . '/*/*/composer.json') as $composerJson) {
 	foreach ($psr4 as $namespace => $dir) {
 		$destination = TARGET . '/' . str_replace('\\', '/', substr($namespace, strlen(PREFIX)));
 		is_dir(dirname($destination)) || mkdir(dirname($destination), 0755, true);
-		rename($package . '/' . rtrim($dir, '/'), $destination);
+		rename($package . '/' . rtrim($dir, '/'), $destination) || exit(1);
 		foreach (glob($package . '/LICENSE*') as $license) {
 			copy($license, $destination . '/' . basename($license));
 		}
