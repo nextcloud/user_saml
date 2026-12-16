@@ -19,6 +19,8 @@ enum Operation: string {
 	case UserProvisioned = 'user_saml.user.provisioned';
 	case LoginFailed = 'user_saml.login.failed';
 	case SessionRevoked = 'user_saml.session.revoked';
+	case GroupMembershipRemoved = 'user_saml.group_membership.removed';
+	case GroupMigrated = 'user_saml.group.migrated';
 
 	public function description(): string {
 		return match ($this) {
@@ -28,6 +30,8 @@ enum Operation: string {
 			self::UserProvisioned => 'An account was created for a user of an identity provider at login or with the saml:user:add command',
 			self::LoginFailed => 'A SAML login was rejected, for example because of an invalid response or signature, an unknown account or a user filter',
 			self::SessionRevoked => 'An identity provider or a Global Scale master ended a session of a user through a single logout',
+			self::GroupMembershipRemoved => 'A user was removed from a group because the identity provider no longer reported the membership at login',
+			self::GroupMigrated => 'A local group was moved to the SAML group backend, after which its memberships are managed by the identity provider',
 		};
 	}
 }
