@@ -9,8 +9,8 @@ namespace OCA\User_SAML\Command;
 
 use OCA\User_SAML\Helper\TXmlHelper;
 use OCA\User_SAML\SAMLSettings;
-use OneLogin\Saml2\Error;
-use OneLogin\Saml2\Settings;
+use OCA\User_SAML\Vendor\OneLogin\Saml2\Error;
+use OCA\User_SAML\Vendor\OneLogin\Saml2\Settings;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
