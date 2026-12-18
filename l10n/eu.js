@@ -54,6 +54,7 @@ OC.L10N.register(
     "Remove {name}" : "Kendu {name}",
     "Reset settings" : "Berrezarri ezarpenak",
     "Download metadata XML" : "Deskargatu metadatuen XMLa",
+    "Saving changes…" : "Aldaketak gordetzen…",
     "Save changes" : "Gorde aldaketak",
     "General" : "Orokorra",
     "Service Provider Data" : "Zerbitzu-hornitzailearen datuak",
