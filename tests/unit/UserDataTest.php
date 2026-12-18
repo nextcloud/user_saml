@@ -58,4 +58,31 @@ class UserDataTest extends TestCase {
 
 		$this->userData->setAttributes(['Roles' => 'some-value', 'mail' => 'foo@example.com']);
 	}
+
+	public static function groupsProvider(): array {
+		return [
+			'unset mapping' => [null, ['typ' => ['a']], []],
+			'empty mapping' => ['', ['typ' => ['a']], []],
+			'single attribute' => ['groups', ['groups' => ['a', 'b']], ['a', 'b']],
+			'two attributes' => ['typ klasse', ['typ' => ['schueler'], 'klasse' => ['5a', '5b']], ['schueler', '5a', '5b']],
+			'one missing' => ['typ klasse', ['klasse' => ['5a']], ['5a']],
+			'none present' => ['typ klasse', ['mail' => ['foo@example.com']], []],
+			'extra whitespace' => ["  typ \t klasse ", ['typ' => ['a'], 'klasse' => ['b']], ['a', 'b']],
+			'comma string' => ['groups', ['groups' => 'a, b,c'], ['a', 'b', 'c']],
+			'empty values dropped' => ['groups', ['groups' => 'a,,b, '], ['a', 'b']],
+			'associative array' => ['groups', ['groups' => ['x' => 'a', 'y' => 'b']], ['a', 'b']],
+			'mixed and deduplicated' => ['typ klasse', ['typ' => 'a, b', 'klasse' => ['b', 'c']], ['a', 'b', 'c']],
+		];
+	}
+
+	#[DataProvider(methodName: 'groupsProvider')]
+	public function testGetGroups(?string $mapping, array $attributes, array $expected): void {
+		$this->samlSettings->method('getProviderId')->willReturn(1);
+		$this->samlSettings->method('get')->with(1)->willReturn(
+			$mapping === null ? [] : ['saml-attribute-mapping-group_mapping' => $mapping]
+		);
+
+		$this->userData->setAttributes($attributes);
+		$this->assertSame($expected, $this->userData->getGroups());
+	}
 }
