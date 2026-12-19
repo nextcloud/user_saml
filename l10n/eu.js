@@ -51,6 +51,8 @@ OC.L10N.register(
     "Attribute mapping" : "Atributu-esleitzea",
     "If you want to optionally map attributes to the user you can configure these here." : "Erabiltzaileari aukerako atributuak esleitu nahi badizkiozu, hemen konfiguratu ditzakezu.",
     "User filtering" : "Erabiltzaileen iragazketa",
+    "Registered Providers" : "Erregistratutako hornitzaileak",
+    "Register new provider" : "Erregistratu hornitzaile berria",
     "Remove {name}" : "Kendu {name}",
     "Reset settings" : "Berrezarri ezarpenak",
     "Download metadata XML" : "Deskargatu metadatuen XMLa",
