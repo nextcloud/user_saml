@@ -1,6 +1,7 @@
 OC.L10N.register(
     "user_saml",
     {
+    "Email address" : "E-Mail-Adress",
     "Encrypted" : "Verschlësselt",
     "Saved" : "Gespäichert",
     "Save changes" : "Ännerunge späicheren",

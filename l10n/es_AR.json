@@ -15,6 +15,7 @@
     "Attribute to map the UID to." : "Atributo a mapear al UID.",
     "Attribute to map the displayname to." : "Atributo a mapear a displayname. ",
     "Attribute to map the email address to." : "Atributo a mapear a email address.",
+    "Email address" : "Dirección de correo electrónico",
     "SSO & SAML authentication" : "Autenticación SSO & SAML",
     "Saved" : "Guardado",
     "Please choose whether you want to authenticate using the SAML provider built-in in Nextcloud or whether you want to authenticate against an environment variable." : "Favor de seleccionar si usted desdea autenticarse usando el proveedor integrado SAML de Nextcloud o si desdea autenticarse contra una variable de ambiente.  ",
