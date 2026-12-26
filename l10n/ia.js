@@ -1,6 +1,7 @@
 OC.L10N.register(
     "user_saml",
     {
+    "Email address" : "Adresse de e-posta",
     "Saved" : "Salveguardate",
     "General" : "General",
     "Security settings" : "Configurationes de securitate",
