@@ -4,7 +4,7 @@
     "SAML authentication is not configured. Please ask your administrator to complete the SAML setup in the admin panel." : "L'autenticació SAML no està configurada. Demaneu a l'administrador que completi la configuració de SAML al tauler d'administració.",
     "Unknown error, please check the log file for more details." : "Error desconegut, comprovar el fitxer de registre per a més detalls.",
     "Direct log in" : "Entrada directa",
-    "This page should not be visited directly." : "No s' hauria de visitar directament aquesta plana.",
+    "This page should not be visited directly." : "No s'hauria de visitar directament aquesta pàgina.",
     "SSO & SAML log in" : "Entrada SSO i SAML",
     "Provider %s" : "Proveïdor %s",
     "X.509 certificate of the Service Provider" : "Certificat X.509 del proveïdor de serveis",
