@@ -63,18 +63,21 @@ class UserData {
 	 */
 	public function getGroups(): array {
 		$this->assertIsInitialized();
-		$mapping = $this->getProviderSettings()['saml-attribute-mapping-group_mapping'] ?? null;
-		if ($mapping === null || !isset($this->attributes[$mapping])) {
-			return [];
+		$mapping = (string)($this->getProviderSettings()['saml-attribute-mapping-group_mapping'] ?? '');
+		$groups = [];
+		preg_match_all('/\S+/', $mapping, $matches);
+		foreach ($matches[0] as $key) {
+			if (!isset($this->attributes[$key])) {
+				continue;
+			}
+			$values = is_array($this->attributes[$key])
+				? $this->attributes[$key]
+				: array_map(trim(...), explode(',', (string)$this->attributes[$key]));
+			array_push($groups, ...array_values($values));
 		}
 
-		if (is_array($this->attributes[$mapping])) {
-			/** @var list<string> $groups */
-			$groups = $this->attributes[$mapping];
-			return $groups;
-		}
-
-		return array_map(trim(...), explode(',', (string)$this->attributes[$mapping]));
+		/** @var list<string> */
+		return array_values(array_unique(array_filter($groups, static fn ($group): bool => $group !== '')));
 	}
 
 	protected function extractSamlUserId(): string {
