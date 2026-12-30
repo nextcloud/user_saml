@@ -63,9 +63,11 @@ class UserAdd extends Base {
 		}
 
 		try {
-			if ($this->backend->createUserIfNotExists($uid)) {
-				$this->auditLogger->userProvisioned($uid, null, 'occ');
+			if (!$this->backend->createUserIfNotExists($uid)) {
+				$output->writeln('<error>The account "' . $uid . '" could not be added to the SAML backend.</error>');
+				return self::FAILURE;
 			}
+			$this->auditLogger->userProvisioned($uid, null, 'occ');
 		} catch (\Exception $e) {
 			$output->writeln('<error>SAML create user ' . $e->getMessage() . '</error>');
 			return self::FAILURE;
