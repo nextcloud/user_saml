@@ -28,7 +28,7 @@ OC.L10N.register(
     "Retrieve query parameters from $_SERVER. Some SAML servers require this on SLO requests." : "Recupereu els paràmetres de consulta de $_SERVER. Alguns servidors SAML ho requereixen a les sol·licituds SLO.",
     "Attribute to map the UID to." : "Atribut corresponent a l'UID.",
     "Only allow authentication if an account exists on some other backend (e.g. LDAP)." : "Només permet l'autenticació si existeix un compte en un altre rerefons (p. ex., LDAP).",
-    "Optional display name of the identity provider (default: \"SSO & SAML log in\")" : "Nom visible opcional del proveïdor d'identitat (per defecte: “Entrada SSO i SAML\")",
+    "Optional display name of the identity provider (default: \"SSO & SAML log in\")" : "Nom visible opcional del proveïdor d'identitat (per defecte: «Entrada SSO i SAML»)",
     "Use POST method for SAML request (default: GET)" : "Utilitza el mètode POST per a la petició SAML (per defecte: GET)",
     "Allow the use of multiple user back-ends (e.g. LDAP)" : "Permetre l'ús de múltiples bases d'usuaris (p. ex. LDAP)",
     "Use normal Nextcloud login form" : "Utilitza el formulari d'inici de sessió normal de Nextcloud",
